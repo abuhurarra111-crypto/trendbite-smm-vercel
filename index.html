@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TrendBite Services — Trusted SMM Orders</title>
+  <!-- Tailwind via CDN for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="WhatsApp‑confirmed SMM orders with TrendBite Services. Transparent pricing, human support." />
+  <!-- Simple styles for backgrounds and cards -->
+  <style>
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(1200px 800px at 10% -10%, rgba(255,255,255,.9), rgba(255,255,255,0)),
+                  radial-gradient(900px 600px at 90% 10%, rgba(255,255,255,.8), rgba(255,255,255,0)),
+                  linear-gradient(135deg, #ffedd5, #ffd1a1, #ff8a00);
+      z-index: -2;
+    }
+    .glass { background: rgba(255,255,255,.68); backdrop-filter: blur(8px); }
+    .btn-orange { background: linear-gradient(135deg, #ff7a00, #ff9a3c); color:white;
+                  box-shadow: 0 10px 18px rgba(255,122,0,.22); transition: transform .15s ease; }
+    .btn-orange:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .badge { background: linear-gradient(135deg,#fff,#ffe8d1); border:1px solid rgba(255,140,0,.25); }
+  </style>
+</head>
+<body class="font-sans antialiased text-gray-800">
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <header class="text-center mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold mb-2">TrendBite Services</h1>
+      <p class="text-gray-600">Fast &amp; reliable social media marketing services with WhatsApp confirmation.</p>
+    </header>
+    <!-- Catalog and order form container -->
+    <section id="catalog" class="mb-10">
+      <div class="flex flex-wrap justify-between items-center mb-4">
+        <input id="search" type="text" placeholder="Search services…" class="w-full sm:w-1/2 p-2 border border-gray-300 rounded mb-2 sm:mb-0" />
+        <div id="chips" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="services" class="grid gap-4 sm:grid-cols-2"></div>
+    </section>
+    <section id="order" class="mb-10">
+      <h2 class="text-xl font-semibold mb-2">Place Order</h2>
+      <form id="orderForm" class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium">Service</label>
+          <select id="serviceSelect" class="select-modern w-full"></select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Quantity</label>
+          <input id="qty" type="number" min="1" class="w-full p-2 border border-gray-300 rounded" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Link or Username</label>
+          <input id="link" type="text" class="w-full p-2 border border-gray-300 rounded" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium">Notes (optional)</label>
+          <textarea id="notes" rows="2" class="w-full p-2 border border-gray-300 rounded"></textarea>
+        </div>
+        <button type="submit" class="btn-orange px-4 py-2 rounded">Order via WhatsApp</button>
+      </form>
+    </section>
+    <section id="faq" class="mb-10">
+      <h2 class="text-xl font-semibold mb-2">FAQs</h2>
+      <details class="mb-2"><summary class="font-medium cursor-pointer">How does ordering work?</summary>
+        <p class="mt-1">Select a service, enter the required details and quantity. We calculate the price and ETA, then redirect you to WhatsApp with a pre‑filled message. Our team will confirm and guide you through payment.</p>
+      </details>
+      <details class="mb-2"><summary class="font-medium cursor-pointer">Do you offer refunds?</summary>
+        <p class="mt-1">Services include refill/refund windows as stated. If there’s an issue with your order, contact us via WhatsApp within the guarantee period.</p>
+      </details>
+      <details class="mb-2"><summary class="font-medium cursor-pointer">Is my information secure?</summary>
+        <p class="mt-1">Absolutely. We only use your link/username to deliver the service. No passwords or sensitive details are required.</p>
+      </details>
+    </section>
+    <footer class="text-center text-sm text-gray-500">
+      <p>&copy; <span id="year"></span> TrendBite Services. All rights reserved.</p>
+    </footer>
+  </main>
+
+  <script>
+    // Dummy services data (id, service name, category, price, min, max, avg)
+    const SERVICES = [
+      { id: '1', service: 'Instagram Followers', category: 'Instagram', price: 100, min: 50, max: 5000, avg: '30 minutes' },
+      { id: '2', service: 'TikTok Likes', category: 'TikTok', price: 50, min: 20, max: 10000, avg: '1 hour' },
+      { id: '3', service: 'YouTube Views', category: 'YouTube', price: 200, min: 100, max: 100000, avg: '3 hours' },
+      { id: '4', service: 'Facebook Page Likes', category: 'Facebook', price: 150, min: 20, max: 5000, avg: '2 hours' },
+      { id: '5', service: 'Twitter Followers', category: 'Twitter', price: 80, min: 10, max: 5000, avg: '1 hour 30 minutes' },
+      { id: '6', service: 'Spotify Plays', category: 'Spotify', price: 300, min: 100, max: 100000, avg: '1 hour' }
+    ];
+
+    // Populate category chips
+    const chipsContainer = document.getElementById('chips');
+    const uniqueCats = [...new Set(SERVICES.map(s => s.category))];
+    uniqueCats.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.textContent = cat;
+      btn.className = 'px-3 py-1 badge rounded cursor-pointer text-sm';
+      btn.addEventListener('click', () => {
+        renderServices(SERVICES.filter(s => s.category === cat));
+      });
+      chipsContainer.appendChild(btn);
+    });
+
+    // Render services into card list and populate select options
+    const servicesEl = document.getElementById('services');
+    const serviceSelect = document.getElementById('serviceSelect');
+    function renderServices(list) {
+      servicesEl.innerHTML = '';
+      serviceSelect.innerHTML = '<option value="">Select service…</option>';
+      list.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'p-4 glass rounded shadow-sm';
+        card.innerHTML = `<h3 class="font-medium">${s.service}</h3>
+                          <p class="text-sm text-gray-600 mt-1">Category: ${s.category} | Min: ${s.min} | Max: ${s.max} | Avg: ${s.avg}</p>
+                          <p class="font-semibold mt-1">Price: PKR ${s.price}</p>`;
+        servicesEl.appendChild(card);
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.service;
+        opt.dataset.price = s.price;
+        opt.dataset.min = s.min;
+        opt.dataset.max = s.max;
+        opt.dataset.avg = s.avg;
+        opt.dataset.name = s.service;
+        serviceSelect.appendChild(opt);
+      });
+    }
+    // Initial render all services
+    renderServices(SERVICES);
+
+    // Simple search filter
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      renderServices(SERVICES.filter(s => s.service.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)));
+    });
+
+    // Form submission logic for WhatsApp checkout
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const svcOption = serviceSelect.options[serviceSelect.selectedIndex];
+      const qty = parseInt(document.getElementById('qty').value.trim(), 10);
+      const link = document.getElementById('link').value.trim();
+      const notes = document.getElementById('notes').value.trim();
+      if (!svcOption || !svcOption.value) { alert('Please select a service.'); return; }
+      if (!qty || isNaN(qty)) { alert('Please enter quantity.'); return; }
+      if (!link) { alert('Please enter link or username.'); return; }
+      // Clamp quantity within service min/max
+      const min = parseInt(svcOption.dataset.min, 10);
+      const max = parseInt(svcOption.dataset.max.toString().replace(/\s/g,''), 10);
+      let finalQty = qty;
+      if (qty < min) finalQty = min;
+      if (qty > max) finalQty = max;
+      // Calculate price based on simple rate per unit
+      const price = finalQty * parseFloat(svcOption.dataset.price);
+      const eta = svcOption.dataset.avg || 'Varies';
+      const pageUrl = window.location.href;
+      const msgLines = [
+        `Service: ${svcOption.dataset.name}`,
+        `Qty: ${finalQty}`,
+        `Link/Username: ${link}`,
+        `Price: PKR ${price}`,
+        `ETA: ${eta}`,
+        `URL: ${pageUrl}`
+      ];
+      if (notes) msgLines.push(`Notes: ${notes}`);
+      const msg = msgLines.join('\n');
+      const phone = '923193840214'; // WhatsApp number without +
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      // Open WhatsApp chat in new tab
+      window.open(waUrl, '_blank');
+    });
+    // Footer year
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
